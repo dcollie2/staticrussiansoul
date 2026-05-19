@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" preserveAspectRatio="none">
+  <!-- Snow-drift bottom: solid white at the top, fluffy bumpy bottom edge. -->
+
+  <!-- Main opaque drift body. -->
+  <path fill="#ffffff" d="
+    M 0,0
+    L 1200,0
+    L 1200,55
+    C 1160,68 1100,72 1050,68
+    C 990,80 940,82 880,75
+    C 825,88 770,90 710,82
+    C 655,95 600,98 545,90
+    C 490,100 440,105 385,98
+    C 335,108 280,110 230,102
+    C 180,112 130,114 80,108
+    C 50,110 20,108 0,105
+    Z
+  "/>
+
+  <!-- Soft wispy front layer; partial opacity, slightly lower. -->
+  <path fill="#ffffff" opacity="0.55" d="
+    M 0,0
+    L 1200,0
+    L 1200,85
+    C 1145,100 1080,108 1020,102
+    C 960,115 900,118 840,108
+    C 780,122 720,124 660,115
+    C 600,130 540,132 480,122
+    C 425,134 370,135 310,125
+    C 255,138 200,138 145,128
+    C 100,135 50,138 0,135
+    Z
+  "/>
+</svg>

@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "title": "Home",
+    "contents": "<p>This is the homepage for the glorious site BigRussianSoul.com. Look on its soul, ye mighty, and despair.</p>\n<p>If you find yourself confused as to why you are here, odds are you have no Big Russian Soul (BRS) and will only be confused if you pursue things further. But if you are a self-assured bearer of a mighty BRS, or even if you are just an intrepid wannabe, step right in. Grab a pickle. Let us take the measure of your soul.</p>\n<p><strong>Davai !</strong></p>",
+    "template": "home",
+    "position": 10,
+    "permalink": "home",
+    "created_at": "2011-11-19 00:54:21.986575",
+    "updated_at": "2011-11-26 23:26:36.593951"
+  },
+  {
+    "id": 3,
+    "title": "What is a BRS?",
+    "contents": "<blockquote>Can I trust him?\" Bush said. \"I can. And from that basis, we can begin a very fruitful relationship.\" He called Putin a family man, a patriot. \"I was able to get a sense of his soul,\" Bush told reporters</blockquote>\n<p>Not to doubt for a minute the perspicacity of George W. Bush during his historic first meeting with Russian president Vladimir V. Putin in Slovakia &mdash; or was it Slovenia? Some insignificant country &mdash; but we here at Big Russian Soul feel that it's high time someone set out to quantify what, exactly, this Russian &ldquo;soul&rdquo; thing is, so intuitively grasped by the canny former American President.</p>\n<p><img style=\"float: right; border: 0;\" src=\"../../../assets/oldmanwithsoul.jpg\" alt=\"This Ol' Man Has BRS\" width=\"150\" height=\"235\" align=\"right\" border=\"0\" />As everyone knows, the Russian soul is no ordinary, workaday, quotidian soul. Heavens, no! Russia is a great land with a great and tragic history. Stretching from the most comical arctic wastes of Chukotiya to the balmiest Black Sea shores, from Lake Baikal (oldest, deepest, coldest) to the majestic streets of St. Petersburg &mdash; Russia is a land of superlatives, of unimaginable distances and life-threatening climactic extremes.</p>\n<p>What's more, there is the tragic-glorious history of the Russian people themselves: trampled by Tartars, marauded by Mongols, pummeled by Poles, lashed by Lithuanians, swatted by Swedes, challenged by Chechens, bullied by Bolsheviks...and, heck, that's just for starters!!! Could such a country, such a history, produce an ordinary soul? The kind of soul an ordinary country produces? Of course, not. Such a country could only produce the <strong>Big Russian Soul</strong></p>\n<p>We here at BigRussianSoul.com, however, are alarmed at the increasing prevalence of ordinary-souled people out there erroneously, fraudulently or foolishly laying claim to a Big Russian Soul when, in point of fact, they have no such thing. Big Russian Souls are not for everybody! By no means! And &mdash; sad but true &mdash; not everyone is as swift on the uptake as George W. Bush, Former Leader of the Small-souled World.</p>\n<p>Big Russian Soul poseurs cannot and will not be tolerated! To counter this tendency towards misidentification, falsification and confusion, we have devised this short test. If you or someone you love believe you have a Big Russian Soul, but entertain a doubt, however fleeting, this site can provide the answers you've been longing for.</p>\n<p>Удачи!</p>",
+    "template": "page",
+    "position": 20,
+    "permalink": "introduction",
+    "created_at": "2011-11-19 00:54:22.060893",
+    "updated_at": "2011-11-22 14:54:16.945362"
+  },
+  {
+    "id": 5,
+    "title": "Rate My BRS",
+    "contents": "If you do not know whether you have a Big Russian Soul, this quiz can provide help. If you are the esteemed bearer of a BRS, and wish to know the quality (size) of your BRS, this quiz can also help.",
+    "template": "none",
+    "position": 35,
+    "permalink": "questions",
+    "created_at": "2011-11-19 00:54:22.072819",
+    "updated_at": "2011-11-19 00:54:22.072819"
+  },
+  {
+    "id": 6,
+    "title": "Horoscope",
+    "contents": "<p><img src=\"../../../assets/mashamasha.jpg\" alt=\"Masha and Masha: Your Guides to the Stars\" align=\"center\" /></p>\n<p>Masha is dead! Long live Masha &amp; Masha, the Masha Twins!</p>\n<p>No, O faithful follower of all things celestial, the original Masha has not <em>actually</em> shrugged off this mortal coil; rather she has decided, to the greater glory of her BRS, to take the veil at the Convent of Novodevichy.</p>\n<p>Happily, the stars have favored us, and in response to our job vacancy listing, Masha and her twin sister Masha wrote to say they would pick up where their bigrussiansoul-sister left off. Please join us in welcoming the Masha Twins, who have pledged their formidable souls to laying bare for you the mysteries of the Zodiac.</p>",
+    "template": "none",
+    "position": 38,
+    "permalink": "horoscopes",
+    "created_at": "2011-11-19 00:54:22.078955",
+    "updated_at": "2011-11-22 14:47:18.287188"
+  },
+  {
+    "id": 4,
+    "title": "BRS News",
+    "contents": "Here we present resources to aid your understanding of the nature of the Big Russian Soul. We acknowledge that this is somewhat paradoxical effort, seeing as you cannot understand if you don't have one and if you have one you already understand.\\r\\n\\r\\nBut it is a <i>big</i> paradox, and therefore worth our time.",
+    "template": "none",
+    "position": 40,
+    "permalink": "articles",
+    "created_at": "2011-11-19 00:54:22.067174",
+    "updated_at": "2011-11-19 03:20:59.57906"
+  },
+  {
+    "id": 2,
+    "title": "FAQ",
+    "contents": "<p>There are many questions among the thousands of e-mails we at BigRussianSoul.com receive. Some of these questions pop up with such regularity that they actually fall under the category of the \"Frequently Asked.\"</p>\n<p>Here are these Frequently Asked Questions and the answers. Stop asking these questions, please.</p>",
+    "template": "faq",
+    "position": 50,
+    "permalink": "faqs",
+    "created_at": "2011-11-19 00:54:22.05267",
+    "updated_at": "2023-06-28 19:31:28.567267"
+  },
+  {
+    "id": 7,
+    "title": "Holidays!",
+    "contents": "",
+    "template": "none",
+    "position": 80,
+    "permalink": "holidays",
+    "created_at": "2011-11-19 00:54:22.085851",
+    "updated_at": "2011-11-20 14:17:12.663353"
+  }
+]

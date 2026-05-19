@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" preserveAspectRatio="none">
+  <!--
+    Snow-drift top: rises from solid white at the bottom up to a fluffy bumpy
+    top edge. Peak is roughly center (where the troika sits). Tapers slightly
+    at the left/right edges. Designed to be stretched to fit any container
+    via preserveAspectRatio="none".
+  -->
+
+  <!-- Soft wispy back layer for extra fluffiness; partial opacity. -->
+  <path fill="#ffffff" opacity="0.55" d="
+    M 0,200
+    L 0,110
+    C 40,95 95,100 140,90
+    C 190,75 240,80 290,70
+    C 340,55 400,45 460,55
+    C 510,40 560,35 615,40
+    C 670,25 730,30 790,40
+    C 850,30 900,45 960,55
+    C 1010,65 1060,75 1110,90
+    C 1140,100 1170,110 1200,115
+    L 1200,200
+    Z
+  "/>
+
+  <!-- Main opaque drift body. -->
+  <path fill="#ffffff" d="
+    M 0,200
+    L 0,150
+    C 35,140 80,135 130,140
+    C 175,128 220,120 270,130
+    C 315,112 360,95 410,110
+    C 455,90 500,80 555,90
+    C 605,70 660,70 715,82
+    C 765,72 815,80 870,95
+    C 920,105 970,115 1020,120
+    C 1070,130 1120,138 1175,142
+    L 1200,150
+    L 1200,200
+    Z
+  "/>
+</svg>
