@@ -1,0 +1,18 @@
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS noise
+.DS_Store
+
+# Editor / OS scratch
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local dev previews
+_preview_*
+*.bak
+*.bak2
