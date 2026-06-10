@@ -585,12 +585,16 @@ def normalize_prediction(s: str) -> str:
 
 
 def render_horoscope_grid(grouped: dict) -> str:
-    """Pre-rendered 12-card grid with one initial random pick per sign."""
+    """Pre-rendered 12-card grid with one initial random pick per sign.
+
+    This baked content is only the no-JS fallback; horoscopes.js repopulates
+    each card with a current-month pick on load."""
     import random
     parts = []
     for sign in ZODIAC_ORDER:
         preds = grouped.get(sign) or []
-        initial = random.choice(preds) if preds else "<p>No horoscope this cycle.</p>"
+        choice = random.choice(preds) if preds else None
+        initial = choice["html"] if choice else "<p>No horoscope this cycle.</p>"
         icon = sign.lower()
         date = ZODIAC_DATES.get(sign, "")
         parts.append(
@@ -609,14 +613,20 @@ def render_horoscope_grid(grouped: dict) -> str:
 
 
 def render_horoscope_data() -> str:
-    """Group ALL predictions by sign and emit as inline JSON for re-roll."""
+    """Group ALL predictions by sign and emit as inline JSON for re-roll.
+
+    Each entry keeps its month as {"m": 1..12, "html": "..."} so the browser
+    can filter to the current month on its own — the displayed horoscopes stay
+    correct every month with no rebuild or redeploy."""
     horoscopes = json.loads((DATA / "horoscopes.json").read_text())
     grouped = {s: [] for s in ZODIAC_ORDER}
     for h in horoscopes:
         sign = h.get("sign")
         pred = normalize_prediction(h.get("prediction") or "")
-        if sign in grouped and pred:
-            grouped[sign].append(pred)
+        month = h.get("month")
+        m = MONTHS.index(month) + 1 if month in MONTHS else 0
+        if sign in grouped and pred and m:
+            grouped[sign].append({"m": m, "html": pred})
     payload = json.dumps(grouped, ensure_ascii=False)
     return (
         '<script type="application/json" id="horoscopes-data">'
