@@ -139,8 +139,11 @@ def render_month_panels(current_month: int, holiday_images: dict = None) -> str:
 
 
 def render_holidays_data_script(holiday_images: dict, image_prefix: str) -> str:
-    """Inlined JSON keyed by holiday id, for the modal lookup. Includes any
-    holidays that have a long_description, a russian_title, or a photo."""
+    """Inlined JSON keyed by holiday id. This is the *complete* holiday dataset,
+    so the browser can render the current month's list at view time (see
+    holidays.js) with no rebuild — the same client-resolves-the-month approach
+    used for horoscopes. `has_more` flags which holidays open the detail modal
+    (those with a long_description, a russian_title, or a photo)."""
     holidays = json.loads((DATA / "holidays.json").read_text())
     out = {}
     for h in holidays:
@@ -151,8 +154,6 @@ def render_holidays_data_script(holiday_images: dict, image_prefix: str) -> str:
             or (h.get("russian_title") or "").strip()
             or img
         )
-        if not has_more:
-            continue
         out[str(hid)] = {
             "id": hid,
             "title": h.get("title") or "",
@@ -164,6 +165,7 @@ def render_holidays_data_script(holiday_images: dict, image_prefix: str) -> str:
             "description": h.get("description") or "",
             "long_description": h.get("long_description") or "",
             "image": (image_prefix + img) if img else "",
+            "has_more": has_more,
         }
     payload = json.dumps(out, ensure_ascii=False)
     return (
@@ -674,8 +676,10 @@ def render_ratings_script() -> str:
 def replace_header_label(html_text: str, month_idx: int) -> str:
     """Insert the current month name into the 'Upcoming Holidays' header so
     the panel matches what's rendered below."""
+    # Match the bare heading OR one already suffixed with "— Month" from a prior
+    # build, so re-running stays correct instead of freezing on the first month.
     return re.sub(
-        r"<h1>Upcoming Holidays</h1>",
+        r"<h1>Upcoming Holidays(?: — \w+)?</h1>",
         f"<h1>Upcoming Holidays — {MONTHS[month_idx-1]}</h1>",
         html_text,
         count=1,

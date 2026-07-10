@@ -20,6 +20,11 @@
     return m;
   }
 
+  function stripOuterP(s) {
+    const m = /^\s*<p>([\s\S]*)<\/p>\s*$/i.exec(s || '');
+    return m ? m[1] : (s || '');
+  }
+
   // --- parse inlined holidays JSON ---
   const dataEl = document.getElementById('holidays-data');
   if (!dataEl) return;
@@ -28,6 +33,62 @@
     byId = JSON.parse(dataEl.textContent || '{}');
   } catch (e) {
     console.error('Holidays modal: failed to parse holidays-data', e);
+  }
+
+  // --- homepage "Upcoming Holidays" list, resolved for the *current* month ---
+  // The full dataset ships inlined in the page, so the list stays correct every
+  // month with no rebuild — the month is resolved here, in the visitor's
+  // browser, at view time (mirroring the horoscopes approach). The HTML baked in
+  // by build.py is only a no-JS fallback and gets replaced.
+  function buildHolidayCard(h) {
+    const card = document.createElement('div');
+    card.className = 'holiday' + (h.has_more ? ' has-more' : '');
+    if (h.has_more) {
+      card.setAttribute('data-holiday-id', h.id);
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+    }
+    const head = document.createElement('div');
+    const titleEl = document.createElement('span');
+    titleEl.className = 'holiday-title';
+    titleEl.textContent = h.title || '';
+    head.appendChild(titleEl);
+    if (h.day) {
+      const dateEl = document.createElement('span');
+      dateEl.className = 'holiday-date';
+      dateEl.textContent = MONTHS[Number(h.month) - 1] + ' ' + h.day;
+      head.appendChild(dateEl);
+    }
+    card.appendChild(head);
+    const desc = stripOuterP(h.description);
+    if (desc) {
+      const p = document.createElement('p');
+      p.innerHTML = desc;
+      card.appendChild(p);
+    }
+    return card;
+  }
+
+  const listEl = document.getElementById('holidays-list');
+  if (listEl) {
+    const month = (new Date()).getMonth() + 1; // 1..12
+    const items = Object.keys(byId)
+      .map(k => byId[k])
+      .filter(h => Number(h.month) === month)
+      .sort((a, b) => (a.day || 0) - (b.day || 0) || (a.id || 0) - (b.id || 0));
+
+    listEl.textContent = '';
+    if (items.length) {
+      items.forEach(h => listEl.appendChild(buildHolidayCard(h)));
+    } else {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'No holidays this month.';
+      listEl.appendChild(empty);
+    }
+
+    const heading = document.querySelector('#upcoming-holidays h1');
+    if (heading) heading.textContent = 'Upcoming Holidays — ' + MONTHS[month - 1];
   }
 
   // --- modal wiring ---
@@ -42,7 +103,7 @@
 
     function openFor(id) {
       const h = byId[id];
-      if (!h) return;
+      if (!h || !h.has_more) return;
       titleEl.textContent = h.title || '';
       ruEl.textContent = h.russian_title || '';
       ruEl.hidden = !(h.russian_title && h.russian_title.trim());
@@ -69,7 +130,7 @@
       const card = e.target.closest('.holiday[data-holiday-id]');
       if (!card) return;
       const id = card.dataset.holidayId;
-      if (!byId[id]) return;
+      if (!byId[id] || !byId[id].has_more) return;
       e.preventDefault();
       openFor(id);
     });
@@ -81,7 +142,7 @@
       if (!card) return;
       e.preventDefault();
       const id = card.dataset.holidayId;
-      if (byId[id]) openFor(id);
+      if (byId[id] && byId[id].has_more) openFor(id);
     });
 
     // Click on the backdrop closes the dialog
