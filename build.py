@@ -70,14 +70,58 @@ def fix_cp1251_mojibake(s: str) -> str:
         return s
 
 
-def _holiday_card(h: dict, month_idx: int, holiday_images: dict = None) -> str:
+_ARTICLE_PAGES = None
+
+
+def _article_pages() -> dict:
+    """{article_id: 'NN-slug.html'} for every article that has its own page
+    (active, with a long_description), matching write_article_pages()."""
+    global _ARTICLE_PAGES
+    if _ARTICLE_PAGES is None:
+        articles = json.loads((DATA / "articles.json").read_text())
+        _ARTICLE_PAGES = {
+            int(a["id"]): f"{a['id']}-{slugify(a.get('title') or '')}.html"
+            for a in articles
+            if (a.get("state") or "").lower() == "active"
+            and (a.get("long_description") or "").strip()
+        }
+    return _ARTICLE_PAGES
+
+
+def rewrite_legacy_article_links(html_text: str, root_prefix: str) -> str:
+    """Rich-text fields from the Rails site link to articles in its old URL
+    format (e.g. href="../../articles/83"). Point them at the static page
+    (articles/83-some-slug.html). root_prefix is the path from the rendered
+    page back to the site root: "" for the root, "../" one level down.
+    Links to articles without a static page are left alone."""
+    pages = _article_pages()
+
+    def fix(m):
+        aid = int(m.group(3))
+        if aid not in pages:
+            print(f"  warning: no page for legacy article link {m.group(0)}")
+            return m.group(0)
+        return f"href={m.group(1)}{root_prefix}articles/{pages[aid]}{m.group(1)}"
+
+    return re.sub(
+        r'href=(["\'])((?:\.\./)*|/|https?://(?:www\.)?bigrussiansoul\.com/)'
+        r'articles/(\d+)/?\1',
+        fix,
+        html_text or "",
+        flags=re.I,
+    )
+
+
+def _holiday_card(h: dict, month_idx: int, holiday_images: dict = None,
+                  root_prefix: str = "") -> str:
     """One holiday card. Click-targetable when long_description, russian_title,
     or a photo exists (gives the modal something extra to show)."""
     title = html.escape(h.get("title") or "")
     date = ""
     if h.get("day"):
         date = f'<span class="holiday-date">{MONTHS[month_idx-1]} {h["day"]}</span>'
-    desc = strip_outer_p(h.get("description") or "")
+    desc = rewrite_legacy_article_links(
+        strip_outer_p(h.get("description") or ""), root_prefix)
     has_image = bool(holiday_images and holiday_images.get(int(h["id"])))
     has_more = bool(
         (h.get("long_description") or "").strip()
@@ -95,7 +139,8 @@ def _holiday_card(h: dict, month_idx: int, holiday_images: dict = None) -> str:
     )
 
 
-def render_holidays(month_idx: int, holiday_images: dict = None) -> str:
+def render_holidays(month_idx: int, holiday_images: dict = None,
+                    root_prefix: str = "") -> str:
     holidays = json.loads((DATA / "holidays.json").read_text())
     items = sorted(
         (h for h in holidays if (h.get("month") or 0) == month_idx),
@@ -103,7 +148,7 @@ def render_holidays(month_idx: int, holiday_images: dict = None) -> str:
     )
     if not items:
         return '<p class="empty">No holidays this month.</p>'
-    return "\n".join(_holiday_card(h, month_idx, holiday_images) for h in items)
+    return "\n".join(_holiday_card(h, month_idx, holiday_images, root_prefix) for h in items)
 
 
 def render_month_tabs(current_month: int) -> str:
@@ -116,7 +161,8 @@ def render_month_tabs(current_month: int) -> str:
     return "\n".join(parts)
 
 
-def render_month_panels(current_month: int, holiday_images: dict = None) -> str:
+def render_month_panels(current_month: int, holiday_images: dict = None,
+                        root_prefix: str = "../") -> str:
     holidays = json.loads((DATA / "holidays.json").read_text())
     panels = []
     for m, name in enumerate(MONTHS, start=1):
@@ -128,7 +174,7 @@ def render_month_panels(current_month: int, holiday_images: dict = None) -> str:
         if not items:
             cards = '<p class="empty">No holidays in this month.</p>'
         else:
-            cards = "\n".join(_holiday_card(h, m, holiday_images) for h in items)
+            cards = "\n".join(_holiday_card(h, m, holiday_images, root_prefix) for h in items)
         panels.append(
             f'<section class="month-panel" data-month="{m}" id="{name.lower()}"{hidden}>\n'
             f'  <h3 class="month-heading">{name}</h3>\n'
@@ -138,7 +184,8 @@ def render_month_panels(current_month: int, holiday_images: dict = None) -> str:
     return "\n".join(panels)
 
 
-def render_holidays_data_script(holiday_images: dict, image_prefix: str) -> str:
+def render_holidays_data_script(holiday_images: dict, image_prefix: str,
+                                root_prefix: str = "") -> str:
     """Inlined JSON keyed by holiday id. This is the *complete* holiday dataset,
     so the browser can render the current month's list at view time (see
     holidays.js) with no rebuild — the same client-resolves-the-month approach
@@ -162,8 +209,10 @@ def render_holidays_data_script(holiday_images: dict, image_prefix: str) -> str:
             "day": h.get("day"),
             "week": h.get("week"),
             "day_of_week": h.get("day_of_week"),
-            "description": h.get("description") or "",
-            "long_description": h.get("long_description") or "",
+            "description": rewrite_legacy_article_links(
+                h.get("description") or "", root_prefix),
+            "long_description": rewrite_legacy_article_links(
+                h.get("long_description") or "", root_prefix),
             "image": (image_prefix + img) if img else "",
             "has_more": has_more,
         }
@@ -262,7 +311,8 @@ def slugify(s: str, maxlen: int = 60) -> str:
     return s[:maxlen].strip("-") or "untitled"
 
 
-def _article_card(a: dict, articles_prefix: str, images_prefix: str, images_by_id: dict) -> str:
+def _article_card(a: dict, articles_prefix: str, images_prefix: str, images_by_id: dict,
+                  root_prefix: str = "") -> str:
     """One article card. The title links to the per-article page if there's
     a long_description (more on our site); otherwise it links straight to
     the outbound URL. A small 'read more →' link is added when an internal
@@ -271,7 +321,8 @@ def _article_card(a: dict, articles_prefix: str, images_prefix: str, images_by_i
     title = html.escape(a.get("title") or "Untitled")
     url = a.get("url") or ""
     cat = (a.get("category") or "").strip()
-    desc = strip_outer_p(a.get("description") or "")
+    desc = rewrite_legacy_article_links(
+        strip_outer_p(a.get("description") or ""), root_prefix)
     long_desc = (a.get("long_description") or "").strip()
     img_name = images_by_id.get(int(aid))
 
@@ -334,7 +385,7 @@ def render_news(images_by_id: dict, limit: int = 5) -> str:
     if not active:
         return '<p class="empty">No articles yet.</p>'
     return "\n".join(
-        _article_card(a, "articles/", "assets/img/articles/", images_by_id)
+        _article_card(a, "articles/", "assets/img/articles/", images_by_id, "")
         for a in active[:limit]
     )
 
@@ -347,7 +398,7 @@ def render_articles_list(images_by_id: dict) -> str:
     if not active:
         return '<p class="empty">No articles yet.</p>'
     return "\n".join(
-        _article_card(a, "", "../assets/img/articles/", images_by_id)
+        _article_card(a, "", "../assets/img/articles/", images_by_id, "../")
         for a in active
     )
 
@@ -367,7 +418,8 @@ def write_article_pages(images_by_id: dict):
         title = html.escape(a.get("title") or "Untitled")
         url = a.get("url") or ""
         cat = html.escape((a.get("category") or "").strip())
-        long_desc_fixed = rewrite_legacy_image_paths(long_desc, "../assets/img/")
+        long_desc_fixed = rewrite_legacy_article_links(
+            rewrite_legacy_image_paths(long_desc, "../assets/img/"), "../")
         out_link = (
             f'<p class="article-source">Originally at: '
             f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{html.escape(url)}</a></p>'
@@ -556,6 +608,7 @@ def render_page(permalink: str, asset_prefix: str) -> str:
     if page is None:
         return f'<p class="empty">Page {permalink!r} not found.</p>'
     content = normalize_page_contents(page.get("contents") or "")
+    content = rewrite_legacy_article_links(content, "../")
     return rewrite_legacy_image_paths(content, asset_prefix)
 
 
@@ -624,7 +677,8 @@ def render_horoscope_data() -> str:
     grouped = {s: [] for s in ZODIAC_ORDER}
     for h in horoscopes:
         sign = h.get("sign")
-        pred = normalize_prediction(h.get("prediction") or "")
+        pred = rewrite_legacy_article_links(
+            normalize_prediction(h.get("prediction") or ""), "../")
         month = h.get("month")
         m = MONTHS.index(month) + 1 if month in MONTHS else 0
         if sign in grouped and pred and m:
@@ -651,6 +705,7 @@ def render_faqs(asset_prefix: str) -> str:
         if not q:
             continue
         a = rewrite_legacy_image_paths(a, asset_prefix)
+        a = rewrite_legacy_article_links(a, "../")
         out.append(
             '<details class="faq-item">\n'
             f'  <summary><span class="faq-q">{html.escape(q)}</span></summary>\n'
@@ -699,11 +754,11 @@ def main():
     holiday_images = copy_holiday_images()
 
     src = INDEX.read_text()
-    src = replace_region(src, "holidays-list", render_holidays(args.month, holiday_images))
+    src = replace_region(src, "holidays-list", render_holidays(args.month, holiday_images, ""))
     src = replace_region(src, "news-list", render_news(images_by_id, limit=5))
     if "<!-- BUILD:holidays-data -->" in src:
         src = replace_region(src, "holidays-data",
-                             render_holidays_data_script(holiday_images, "assets/img/holidays/"))
+                             render_holidays_data_script(holiday_images, "assets/img/holidays/", ""))
     # Only inject the month-label the first time we see the bare h1
     src = replace_header_label(src, args.month)
     INDEX.write_text(src)
@@ -725,9 +780,9 @@ def main():
         hol_src = HOLIDAYS.read_text()
         hol_src = replace_region(hol_src, "month-tabs", render_month_tabs(args.month))
         hol_src = replace_region(hol_src, "month-panels",
-                                 render_month_panels(args.month, holiday_images))
+                                 render_month_panels(args.month, holiday_images, "../"))
         hol_src = replace_region(hol_src, "holidays-data",
-                                 render_holidays_data_script(holiday_images, "../assets/img/holidays/"))
+                                 render_holidays_data_script(holiday_images, "../assets/img/holidays/", "../"))
         HOLIDAYS.write_text(hol_src)
         print("build: rendered holidays/index.html")
 
